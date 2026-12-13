@@ -1,0 +1,193 @@
+<Window x:Class="SoundShelf.MainWindow"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:m="clr-namespace:SoundShelf.Models"
+	xmlns:c="clr-namespace:SoundShelf.Controls"
+	Title="SoundShelf" Width="1200" Height="760"
+	Icon="Assets/SoundShelf.ico"
+	WindowStartupLocation="CenterScreen"
+	Background="{DynamicResource Bg.Window}"
+	Foreground="{DynamicResource Fg.Main}"
+	Loaded="Window_Loaded"
+	Closing="Window_Closing"
+	StateChanged="Window_StateChanged"
+	Activated="Window_Activated"
+	Deactivated="Window_Deactivated"
+	PreviewKeyDown="Window_PreviewKeyDown">
+
+	<!-- 標準タイトルバーを消して自前で描く（移動・リサイズ・スナップ・ダブルクリック最大化は Windows 側が処理） -->
+	<WindowChrome.WindowChrome>
+		<WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+	</WindowChrome.WindowChrome>
+
+	<Border x:Name="RootBorder" BorderThickness="1" BorderBrush="{DynamicResource Border.Main}">
+	<DockPanel>
+		<!-- タイトルバー -->
+		<Grid DockPanel.Dock="Top" Height="32" Background="{DynamicResource Bg.TitleBar}">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*"/>
+				<ColumnDefinition Width="Auto"/>
+			</Grid.ColumnDefinitions>
+			<StackPanel Grid.Column="0" Orientation="Horizontal">
+				<Image Source="Assets/SoundShelf.ico" Width="16" Height="16" Margin="10,0,0,0" VerticalAlignment="Center"
+					RenderOptions.BitmapScalingMode="HighQuality"/>
+				<TextBlock x:Name="TitleText" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12"
+					Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"/>
+			</StackPanel>
+			<StackPanel Grid.Column="1" Orientation="Horizontal">
+				<Button x:Name="ThemeButton" Style="{StaticResource CaptionButton}" FontSize="13" Content="&#xE708;" Click="ThemeButton_Click"/>
+				<Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="最小化" Click="MinimizeButton_Click"/>
+				<Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" ToolTip="最大化" Click="MaximizeButton_Click"/>
+				<Button x:Name="CloseButton" Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;" ToolTip="閉じる" Click="CloseButton_Click"/>
+			</StackPanel>
+		</Grid>
+
+		<!-- 上: フォルダ操作 -->
+		<Border DockPanel.Dock="Top" Padding="6" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Main}" BorderThickness="0,0,0,1">
+			<StackPanel Orientation="Horizontal">
+				<Button x:Name="AddFolderButton" Content="フォルダを追加" Padding="10,3" Margin="0,0,6,0" Click="AddFolderButton_Click"/>
+				<Button x:Name="RescanButton" Content="再スキャン" Padding="10,3" Margin="0,0,6,0" Click="RescanButton_Click"/>
+				<Button x:Name="RelinkButton" Content="場所を変更" Padding="10,3" Margin="0,0,6,0" Click="RelinkButton_Click"
+					ToolTip="ツリーで選んだ素材フォルダの場所を付け替えます（PC移行・ドライブ変更用）"/>
+				<Button x:Name="RemoveRootButton" Content="登録解除" Padding="10,3" Margin="0,0,6,0" Click="RemoveRootButton_Click"/>
+				<CheckBox x:Name="IncludeSubfoldersCheck" Content="サブフォルダも表示" VerticalAlignment="Center" Margin="12,0,0,0" Click="IncludeSubfoldersCheck_Click"/>
+				<CheckBox x:Name="PortableCheck" Content="ポータブル" VerticalAlignment="Center" Margin="12,0,0,0" Click="PortableCheck_Click"/>
+			</StackPanel>
+		</Border>
+
+		<!-- 下: ステータス -->
+		<StatusBar DockPanel.Dock="Bottom">
+			<StatusBarItem>
+				<TextBlock x:Name="StatusText"/>
+			</StatusBarItem>
+		</StatusBar>
+
+		<!-- 下: プレイヤー -->
+		<Border DockPanel.Dock="Bottom" Padding="8,6" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Main}" BorderThickness="0,1,0,0">
+			<DockPanel>
+				<Grid DockPanel.Dock="Top">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="*"/>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="Auto"/>
+					</Grid.ColumnDefinitions>
+					<Button x:Name="PlayButton" Grid.Column="0" Content="▶" Width="36" Height="28" Click="PlayButton_Click"/>
+					<Button x:Name="StopButton" Grid.Column="1" Content="■" Width="36" Height="28" Margin="4,0,0,0" Click="StopButton_Click"/>
+					<StackPanel Grid.Column="2" Margin="10,0">
+						<TextBlock x:Name="NowPlayingText" TextTrimming="CharacterEllipsis"/>
+						<Slider x:Name="SeekSlider" Minimum="0" Maximum="1" IsMoveToPointEnabled="True"
+							ValueChanged="SeekSlider_ValueChanged"
+							Thumb.DragStarted="SeekSlider_DragStarted"
+							Thumb.DragCompleted="SeekSlider_DragCompleted"/>
+					</StackPanel>
+					<TextBlock x:Name="TimeText" Grid.Column="3" Width="130" TextAlignment="Right" VerticalAlignment="Center" Text="0:00.0 / 0:00.0"/>
+					<TextBlock Grid.Column="4" Text="音量" VerticalAlignment="Center" Margin="14,0,4,0"/>
+					<Slider x:Name="VolumeSlider" Grid.Column="5" Width="110" Minimum="0" Maximum="1" VerticalAlignment="Center"
+						IsMoveToPointEnabled="True" ValueChanged="VolumeSlider_ValueChanged"/>
+					<CheckBox x:Name="AutoPlayCheck" Grid.Column="6" Content="選択で自動再生" VerticalAlignment="Center" Margin="14,0,0,0" Click="AutoPlayCheck_Click"/>
+				</Grid>
+				<!-- 大きな波形（クリック・ドラッグでシーク） -->
+				<c:DetailWaveformView x:Name="DetailWave" Height="110" Margin="0,6,0,0"
+					Background="{DynamicResource Wave.Background}"
+					WaveBrush="{DynamicResource Wave.Unplayed}"
+					PlayedBrush="{DynamicResource Wave.Played}"
+					LineBrush="{DynamicResource Wave.CenterLine}"
+					PlayheadBrush="{DynamicResource Wave.Playhead}"/>
+			</DockPanel>
+		</Border>
+
+		<!-- 中央: フォルダツリー / ファイル一覧 -->
+		<Grid>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="300"/>
+				<ColumnDefinition Width="5"/>
+				<ColumnDefinition Width="*"/>
+			</Grid.ColumnDefinitions>
+
+			<TreeView x:Name="FolderTree" Grid.Column="0"
+				VirtualizingPanel.IsVirtualizing="True"
+				VirtualizingPanel.VirtualizationMode="Recycling"
+				SelectedItemChanged="FolderTree_SelectedItemChanged">
+				<TreeView.ItemContainerStyle>
+					<Style TargetType="TreeViewItem">
+						<Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+					</Style>
+				</TreeView.ItemContainerStyle>
+				<TreeView.ItemTemplate>
+					<HierarchicalDataTemplate DataType="{x:Type m:FolderNode}" ItemsSource="{Binding Children}">
+						<TextBlock Text="{Binding DisplayName}"/>
+					</HierarchicalDataTemplate>
+				</TreeView.ItemTemplate>
+			</TreeView>
+
+			<GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="{DynamicResource Bg.Panel}"/>
+
+			<ListView x:Name="FileList" Grid.Column="2"
+				SelectionMode="Single"
+				VirtualizingPanel.IsVirtualizing="True"
+				VirtualizingPanel.VirtualizationMode="Recycling"
+				SelectionChanged="FileList_SelectionChanged"
+				MouseDoubleClick="FileList_MouseDoubleClick"
+				PreviewMouseLeftButtonDown="FileList_PreviewMouseLeftButtonDown"
+				PreviewMouseMove="FileList_PreviewMouseMove"
+				GridViewColumnHeader.Click="FileList_HeaderClick">
+				<ListView.View>
+					<GridView>
+						<GridViewColumn Width="340" DisplayMemberBinding="{Binding FileName}">
+							<GridViewColumn.Header>
+								<GridViewColumnHeader Content="ファイル名" Tag="Name"/>
+							</GridViewColumn.Header>
+						</GridViewColumn>
+						<GridViewColumn Width="210" Header="波形">
+							<GridViewColumn.CellTemplate>
+								<DataTemplate>
+									<c:WaveformView Height="18"
+										Source="{Binding}"
+										Data="{Binding Waveform}"
+										Background="{DynamicResource Wave.Background}"
+										LineBrush="{DynamicResource Wave.CenterLine}"/>
+								</DataTemplate>
+							</GridViewColumn.CellTemplate>
+						</GridViewColumn>
+						<GridViewColumn Width="80" DisplayMemberBinding="{Binding DurationText}">
+							<GridViewColumn.Header>
+								<GridViewColumnHeader Content="長さ" Tag="Duration"/>
+							</GridViewColumn.Header>
+						</GridViewColumn>
+						<GridViewColumn Width="60" DisplayMemberBinding="{Binding TypeText}">
+							<GridViewColumn.Header>
+								<GridViewColumnHeader Content="形式" Tag="Type"/>
+							</GridViewColumn.Header>
+						</GridViewColumn>
+						<GridViewColumn Width="90" DisplayMemberBinding="{Binding SampleRateText}">
+							<GridViewColumn.Header>
+								<GridViewColumnHeader Content="レート" Tag="SampleRate"/>
+							</GridViewColumn.Header>
+						</GridViewColumn>
+						<GridViewColumn Width="60" DisplayMemberBinding="{Binding BitsText}">
+							<GridViewColumn.Header>
+								<GridViewColumnHeader Content="ビット" Tag="Bits"/>
+							</GridViewColumn.Header>
+						</GridViewColumn>
+						<GridViewColumn Width="70" DisplayMemberBinding="{Binding ChannelsText}">
+							<GridViewColumn.Header>
+								<GridViewColumnHeader Content="ch" Tag="Channels"/>
+							</GridViewColumn.Header>
+						</GridViewColumn>
+						<GridViewColumn Width="80" DisplayMemberBinding="{Binding SizeText}">
+							<GridViewColumn.Header>
+								<GridViewColumnHeader Content="サイズ" Tag="Size"/>
+							</GridViewColumn.Header>
+						</GridViewColumn>
+						<GridViewColumn Width="220" DisplayMemberBinding="{Binding NoteText}" Header="備考"/>
+					</GridView>
+				</ListView.View>
+			</ListView>
+		</Grid>
+	</DockPanel>
+	</Border>
+</Window>

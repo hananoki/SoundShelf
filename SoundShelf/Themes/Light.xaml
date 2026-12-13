@@ -1,0 +1,48 @@
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!-- GitHub (Primer) Light の配色 -->
+	<SolidColorBrush x:Key="Bg.Window" Color="#FFFFFF"/>
+	<SolidColorBrush x:Key="Bg.Panel" Color="#F6F8FA"/>
+	<SolidColorBrush x:Key="Bg.TitleBar" Color="#F6F8FA"/>
+	<SolidColorBrush x:Key="Bg.Header" Color="#F6F8FA"/>
+	<SolidColorBrush x:Key="Bg.Control" Color="#F6F8FA"/>
+	<SolidColorBrush x:Key="Bg.ControlHover" Color="#EEF1F4"/>
+	<SolidColorBrush x:Key="Bg.ControlPressed" Color="#E6EAEF"/>
+	<SolidColorBrush x:Key="Bg.Hover" Color="#F6F8FA"/>
+	<SolidColorBrush x:Key="Bg.Selected" Color="#DDF4FF"/>
+	<SolidColorBrush x:Key="Bg.SelectedInactive" Color="#EAEEF2"/>
+	<SolidColorBrush x:Key="Bg.CaptionHover" Color="#E6EAEF"/>
+	<SolidColorBrush x:Key="Bg.CaptionPressed" Color="#D8DEE4"/>
+	<SolidColorBrush x:Key="Bg.ToolTip" Color="#25292E"/>
+	<SolidColorBrush x:Key="Fg.Main" Color="#1F2328"/>
+	<SolidColorBrush x:Key="Fg.Sub" Color="#59636E"/>
+	<SolidColorBrush x:Key="Fg.Disabled" Color="#8C959F"/>
+	<SolidColorBrush x:Key="Fg.ToolTip" Color="#FFFFFF"/>
+	<SolidColorBrush x:Key="Border.Main" Color="#D1D9E0"/>
+	<SolidColorBrush x:Key="Border.Muted" Color="#D8DEE4"/>
+	<SolidColorBrush x:Key="Border.Control" Color="#D1D9E0"/>
+	<SolidColorBrush x:Key="Border.ControlHover" Color="#D1D9E0"/>
+	<SolidColorBrush x:Key="Accent" Color="#0969DA"/>
+	<SolidColorBrush x:Key="Slider.Track" Color="#D1D9E0"/>
+	<SolidColorBrush x:Key="Scroll.Thumb" Color="#D1D9E0"/>
+	<SolidColorBrush x:Key="Scroll.ThumbHover" Color="#AFB8C1"/>
+	<SolidColorBrush x:Key="Wave.Background" Color="#25292E"/>
+	<SolidColorBrush x:Key="Wave.CenterLine" Color="#3D444D"/>
+	<SolidColorBrush x:Key="Wave.Unplayed" Color="#656D76"/>
+	<SolidColorBrush x:Key="Wave.Played" Color="#9ECBFF"/>
+	<SolidColorBrush x:Key="Wave.Playhead" Color="#FFFFFF"/>
+
+	<!-- 標準コントロールが使うシステム色も上書きする（ツリーの選択色など） -->
+	<SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#FFFFFF"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#1F2328"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#F6F8FA"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#1F2328"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#8C959F"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#DDF4FF"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#1F2328"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#EAEEF2"/>
+	<SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#1F2328"/>
+
+</ResourceDictionary>

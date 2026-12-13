@@ -1,0 +1,59 @@
+# ── Visual Studio ──
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# ── ビルド出力 ──
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm64/
+[Ll]og/
+[Ll]ogs/
+
+# ── NuGet ──
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ── 発行 ──
+publish/
+*.pubxml
+*.publishproj
+PublishScripts/
+
+# ── テスト・解析 ──
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+*.coverage
+*.coveragexml
+
+# ── アプリが実行時に作るファイル（exe の横に作られる。念のため） ──
+settings.json
+settings.json.tmp
+settings.json.broken
+Data/
+portable
+
+# ── エディタ・OS ──
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+/HANDOFF.md
