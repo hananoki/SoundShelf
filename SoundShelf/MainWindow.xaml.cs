@@ -250,9 +250,19 @@ public partial class MainWindow : Window
 			return;
 		}
 
-		int idx = _settings.RootFolders.FindIndex(r => PathUtil.SamePath(r, root));
-		if (idx < 0) return;
-		_settings.RootFolders[idx] = newRoot;
+		// まとめて表示している中の登録フォルダも一緒に付け替える
+		bool moved = false;
+		for (int i = 0; i < _settings.RootFolders.Count; i++)
+		{
+			var r = _settings.RootFolders[i];
+			if (PathUtil.SamePath(r, root) || PathUtil.IsUnder(r, root))
+			{
+				_settings.RootFolders[i] = PathUtil.Normalize(Path.Combine(newRoot, Path.GetRelativePath(root, r)));
+				moved = true;
+			}
+		}
+		if (!moved) return;
+		_settings.RootFolders = _settings.RootFolders.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
 		// キャッシュのパスも付け替える（中身が同じなら再読み込みは起きない）
 		foreach (var f in _cache.Files)
@@ -276,11 +286,17 @@ public partial class MainWindow : Window
 			return;
 		}
 
-		var answer = MessageBox.Show(this, $"「{root}」の登録を解除しますか？\n（ファイル自体は削除されません）", "登録解除", MessageBoxButton.YesNo, MessageBoxImage.Question);
+		// まとめて表示している中の登録フォルダも一緒に解除する
+		int nested = _settings.RootFolders.Count(r => PathUtil.IsUnder(r, root));
+		var message = $"「{root}」の登録を解除しますか？";
+		if (nested > 0) message += $"\n中にある登録フォルダ {nested} 件も一緒に解除します。";
+		message += "\n（ファイル自体は削除されません）";
+
+		var answer = MessageBox.Show(this, message, "登録解除", MessageBoxButton.YesNo, MessageBoxImage.Question);
 		if (answer != MessageBoxResult.Yes) return;
 
 		StopPlayback();
-		_settings.RootFolders.RemoveAll(r => PathUtil.SamePath(r, root));
+		_settings.RootFolders.RemoveAll(r => PathUtil.SamePath(r, root) || PathUtil.IsUnder(r, root));
 		_cache.Files.RemoveAll(f => PathUtil.IsUnder(f.Path, root));
 		SaveSettingsSafe();
 		try { _cache.Save(); } catch { }

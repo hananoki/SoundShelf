@@ -42,7 +42,11 @@ public class FolderNode
 		var roots = new List<FolderNode>();
 		var map = new Dictionary<string, FolderNode>(StringComparer.OrdinalIgnoreCase);
 
-		foreach (var r in rootPaths)
+		// 他の登録フォルダの中にある登録フォルダは、上のフォルダのツリーにまとめる（単独では出さない）
+		var paths = rootPaths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+		var tops = paths.Where(r => !paths.Any(o => !PathUtil.SamePath(o, r) && PathUtil.IsUnder(r, o)));
+
+		foreach (var r in tops)
 		{
 			if (map.ContainsKey(r)) continue;
 			var node = new FolderNode(r, r, r)
