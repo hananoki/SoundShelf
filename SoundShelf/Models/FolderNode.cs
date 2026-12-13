@@ -12,11 +12,14 @@ public class FolderNode
 		RootPath = rootPath;
 	}
 
-	public string Name { get; }
+	public string Name { get; set; }
 	public string FullPath { get; }
 	public string RootPath { get; }
 	public FolderNode? Parent { get; set; }
 	public bool IsMissing { get; set; }
+
+	/// <summary>同じ親フォルダの登録フォルダをまとめるための見出し（登録フォルダそのものではない）</summary>
+	public bool IsGroup { get; set; }
 	public bool IsExpanded { get; set; }
 	public int TotalCount { get; set; }
 	public List<FolderNode> Children { get; } = new();
@@ -71,7 +74,48 @@ public class FolderNode
 		}
 
 		foreach (var r in roots) r.SortChildren();
-		return roots;
+		return GroupBySameParent(roots);
+	}
+
+	/// <summary>
+	/// 親フォルダが同じ登録フォルダが 2 つ以上あれば、親フォルダの見出しの下にまとめる。
+	/// 例: C:\Sounds\PackA と C:\Sounds\PackB → 「C:\Sounds」の下に「PackA」「PackB」
+	/// </summary>
+	private static List<FolderNode> GroupBySameParent(List<FolderNode> roots)
+	{
+		var result = new List<FolderNode>();
+		var groups = new Dictionary<string, FolderNode>(StringComparer.OrdinalIgnoreCase);
+		var counts = roots
+			.GroupBy(r => Path.GetDirectoryName(r.FullPath) ?? "", StringComparer.OrdinalIgnoreCase)
+			.ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+
+		foreach (var r in roots)
+		{
+			var parent = Path.GetDirectoryName(r.FullPath) ?? "";
+			if (parent.Length == 0 || counts[parent] < 2)
+			{
+				result.Add(r);
+				continue;
+			}
+
+			if (!groups.TryGetValue(parent, out var group))
+			{
+				group = new FolderNode(parent, parent, "") { IsGroup = true, IsExpanded = true };
+				groups[parent] = group;
+				result.Add(group);
+			}
+
+			r.Name = Path.GetFileName(r.FullPath);
+			r.Parent = group;
+			group.Children.Add(r);
+			group.TotalCount += r.TotalCount;
+		}
+
+		foreach (var g in groups.Values)
+		{
+			g.Children.Sort((a, b) => NaturalComparer.Compare(a.Name, b.Name));
+		}
+		return result;
 	}
 
 	private static FolderNode GetOrCreate(string dir, FolderNode root, Dictionary<string, FolderNode> map)

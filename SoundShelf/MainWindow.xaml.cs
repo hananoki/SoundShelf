@@ -230,9 +230,15 @@ public partial class MainWindow : Window
 		await RescanAsync();
 	}
 
+	/// <summary>ツリーで選んでいる項目の登録フォルダ（まとめ用の見出しを選んでいるときは null）</summary>
+	private string? GetSelectedRootPath()
+	{
+		return FolderTree.SelectedItem is FolderNode { IsGroup: false } node ? node.RootPath : null;
+	}
+
 	private async void RelinkButton_Click(object sender, RoutedEventArgs e)
 	{
-		var root = (FolderTree.SelectedItem as FolderNode)?.RootPath;
+		var root = GetSelectedRootPath();
 		if (root == null)
 		{
 			MessageBox.Show(this, "左のツリーで、場所を変更する素材フォルダを選んでください。", "場所を変更", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -279,7 +285,7 @@ public partial class MainWindow : Window
 
 	private void RemoveRootButton_Click(object sender, RoutedEventArgs e)
 	{
-		var root = (FolderTree.SelectedItem as FolderNode)?.RootPath;
+		var root = GetSelectedRootPath();
 		if (root == null)
 		{
 			MessageBox.Show(this, "左のツリーで、登録解除する素材フォルダを選んでください。", "登録解除", MessageBoxButton.OK, MessageBoxImage.Information);
