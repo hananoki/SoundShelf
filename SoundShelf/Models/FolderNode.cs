@@ -21,6 +21,17 @@ public class FolderNode
 	/// <summary>同じ親フォルダの登録フォルダをまとめるための見出し（登録フォルダそのものではない）</summary>
 	public bool IsGroup { get; set; }
 	public bool IsExpanded { get; set; }
+
+	/// <summary>ツリー上の深さ（一番上が 0）。行のインデントに使う</summary>
+	public int Depth
+	{
+		get
+		{
+			int d = 0;
+			for (var p = Parent; p != null; p = p.Parent) d++;
+			return d;
+		}
+	}
 	public int TotalCount { get; set; }
 	public List<FolderNode> Children { get; } = new();
 	public List<SoundFile> Files { get; } = new();

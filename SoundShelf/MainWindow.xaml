@@ -112,9 +112,95 @@
 				VirtualizingPanel.IsVirtualizing="True"
 				VirtualizingPanel.VirtualizationMode="Recycling"
 				SelectedItemChanged="FolderTree_SelectedItemChanged">
+				<TreeView.Resources>
+					<c:DepthToIndentConverter x:Key="DepthToIndent"/>
+
+					<!-- 開閉の矢印 -->
+					<Style x:Key="TreeExpander" TargetType="ToggleButton">
+						<Setter Property="Focusable" Value="False"/>
+						<Setter Property="Width" Value="16"/>
+						<Setter Property="Height" Value="16"/>
+						<Setter Property="Template">
+							<Setter.Value>
+								<ControlTemplate TargetType="ToggleButton">
+									<Border Background="Transparent">
+										<Path x:Name="Arrow" Data="M 6,4 L 10,8 L 6,12" StrokeThickness="1.5" Fill="Transparent"
+											Stroke="{DynamicResource Fg.Sub}" RenderTransformOrigin="0.5,0.5">
+											<Path.RenderTransform>
+												<RotateTransform Angle="0"/>
+											</Path.RenderTransform>
+										</Path>
+									</Border>
+									<ControlTemplate.Triggers>
+										<Trigger Property="IsChecked" Value="True">
+											<Setter TargetName="Arrow" Property="RenderTransform">
+												<Setter.Value>
+													<RotateTransform Angle="90"/>
+												</Setter.Value>
+											</Setter>
+										</Trigger>
+										<Trigger Property="IsMouseOver" Value="True">
+											<Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Accent}"/>
+										</Trigger>
+									</ControlTemplate.Triggers>
+								</ControlTemplate>
+							</Setter.Value>
+						</Setter>
+					</Style>
+				</TreeView.Resources>
 				<TreeView.ItemContainerStyle>
+					<!-- 行全体をクリックで選べるように、行の幅いっぱいに背景を敷く -->
 					<Style TargetType="TreeViewItem">
 						<Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+						<Setter Property="Foreground" Value="{DynamicResource Fg.Main}"/>
+						<Setter Property="Background" Value="Transparent"/>
+						<Setter Property="Padding" Value="1,0,0,0"/>
+						<Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+						<Setter Property="Template">
+							<Setter.Value>
+								<ControlTemplate TargetType="TreeViewItem">
+									<StackPanel>
+										<Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+											<Grid Margin="{Binding Depth, Converter={StaticResource DepthToIndent}}">
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="19"/>
+													<ColumnDefinition Width="*"/>
+												</Grid.ColumnDefinitions>
+												<ToggleButton x:Name="Expander" Grid.Column="0" Style="{StaticResource TreeExpander}" ClickMode="Press"
+													HorizontalAlignment="Left" VerticalAlignment="Center"
+													IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"/>
+												<ContentPresenter x:Name="PART_Header" Grid.Column="1" ContentSource="Header" VerticalAlignment="Center"/>
+											</Grid>
+										</Border>
+										<ItemsPresenter x:Name="ItemsHost"/>
+									</StackPanel>
+									<ControlTemplate.Triggers>
+										<Trigger Property="IsExpanded" Value="False">
+											<Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
+										</Trigger>
+										<Trigger Property="HasItems" Value="False">
+											<Setter TargetName="Expander" Property="Visibility" Value="Hidden"/>
+										</Trigger>
+										<Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+											<Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Hover}"/>
+										</Trigger>
+										<Trigger Property="IsSelected" Value="True">
+											<Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Selected}"/>
+										</Trigger>
+										<MultiTrigger>
+											<MultiTrigger.Conditions>
+												<Condition Property="IsSelected" Value="True"/>
+												<Condition Property="Selector.IsSelectionActive" Value="False"/>
+											</MultiTrigger.Conditions>
+											<Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.SelectedInactive}"/>
+										</MultiTrigger>
+										<Trigger Property="IsEnabled" Value="False">
+											<Setter Property="Foreground" Value="{DynamicResource Fg.Disabled}"/>
+										</Trigger>
+									</ControlTemplate.Triggers>
+								</ControlTemplate>
+							</Setter.Value>
+						</Setter>
 					</Style>
 				</TreeView.ItemContainerStyle>
 				<TreeView.ItemTemplate>
